@@ -5,510 +5,656 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>犬の気持ちチェッカー 🐕</title>
   <style>
-    /* ===== リセット & ベース ===== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --amber-50: #FFF8E1;
-      --amber-100: #FFECB3;
-      --amber-200: #FFE082;
-      --amber-300: #FFD54F;
-      --amber-400: #FFCA28;
-      --amber-500: #FFC107;
-      --amber-600: #FFB300;
-      --amber-700: #FF8F00;
-      --amber-800: #FF6F00;
+      --amber-50: #FFF8E1; --amber-100: #FFECB3; --amber-200: #FFE082;
+      --amber-300: #FFD54F; --amber-400: #FFCA28; --amber-500: #FFC107;
+      --amber-600: #FFB300; --amber-700: #FF8F00; --amber-800: #FF6F00;
       --orange-50: #FFF3E0;
-      --brown-700: #5D4037;
-      --brown-800: #4E342E;
-      --brown-900: #3E2723;
-      --gray-50: #FAFAFA;
-      --gray-100: #F5F5F5;
-      --gray-200: #EEEEEE;
-      --gray-400: #BDBDBD;
-      --gray-600: #757575;
+      --brown-700: #5D4037; --brown-800: #4E342E;
+      --gray-50: #FAFAFA; --gray-100: #F5F5F5; --gray-200: #EEEEEE;
+      --gray-400: #BDBDBD; --gray-600: #757575;
       --white: #FFFFFF;
       --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
       --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
       --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
-      --radius: 12px;
-      --radius-sm: 8px;
+      --radius: 12px; --radius-sm: 8px;
     }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
       background: linear-gradient(135deg, var(--amber-50) 0%, var(--orange-50) 100%);
       color: var(--brown-800);
-      min-height: 100vh;
-      padding-bottom: 2rem;
+      height: 100vh;
+      overflow: hidden;
     }
 
     /* ===== ヘッダー ===== */
     .header {
       background: linear-gradient(135deg, var(--amber-600) 0%, var(--amber-700) 100%);
       color: var(--white);
-      padding: 1.5rem 1rem;
+      padding: 0.7rem 1rem;
       text-align: center;
       box-shadow: var(--shadow-md);
-      position: sticky;
-      top: 0;
       z-index: 100;
+      flex-shrink: 0;
     }
-    .header h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+    .header h1 { font-size: 1.2rem; font-weight: 700; }
+    .header p { font-size: 0.75rem; opacity: 0.9; margin-top: 0.15rem; }
+
+    /* ===== メインレイアウト ===== */
+    .app-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
     }
-    .header p {
-      font-size: 0.85rem;
-      opacity: 0.9;
-      margin-top: 0.3rem;
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0;
     }
 
-    /* ===== コンテナ ===== */
-    .container {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 1rem;
+    /* ===== 左パネル（チェックリスト） ===== */
+    .left-panel {
+      overflow-y: auto;
+      padding: 0.75rem;
+      -webkit-overflow-scrolling: touch;
     }
-
-    /* ===== 選択カウンター ===== */
     .counter {
       text-align: center;
-      padding: 0.6rem;
+      padding: 0.4rem;
       background: var(--white);
       border-radius: var(--radius-sm);
       box-shadow: var(--shadow-sm);
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.82rem;
       color: var(--gray-600);
     }
-    .counter strong {
-      color: var(--amber-700);
-      font-size: 1.1rem;
-    }
+    .counter strong { color: var(--amber-700); font-size: 1rem; }
 
-    /* ===== アコーディオン ===== */
+    /* アコーディオン */
     .category {
       background: var(--white);
       border-radius: var(--radius);
       box-shadow: var(--shadow-sm);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
       overflow: hidden;
-      transition: box-shadow 0.2s;
     }
-    .category:hover { box-shadow: var(--shadow-md); }
-
     .category-header {
       display: flex;
       align-items: center;
-      padding: 1rem;
+      padding: 0.7rem 0.8rem;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
-      gap: 0.6rem;
-      transition: background 0.2s;
-    }
-    .category-header:hover { background: var(--amber-50); }
-    .category-header:active { background: var(--amber-100); }
-
-    .category-emoji {
-      font-size: 1.4rem;
-      flex-shrink: 0;
-    }
-    .category-label {
-      font-weight: 600;
-      font-size: 1rem;
-      flex: 1;
-    }
-    .category-count {
-      background: var(--amber-100);
-      color: var(--amber-800);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      min-width: 1.6rem;
-      text-align: center;
-      display: none;
-    }
-    .category-count.active {
-      display: inline-block;
-    }
-    .category-arrow {
-      font-size: 0.8rem;
-      color: var(--gray-400);
-      transition: transform 0.3s;
-      flex-shrink: 0;
-    }
-    .category.open .category-arrow {
-      transform: rotate(180deg);
-    }
-
-    .category-body {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.3s ease;
-    }
-    .category.open .category-body {
-      max-height: 1000px;
-    }
-    .category-body-inner {
-      padding: 0 0.75rem 0.75rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    /* ===== カード型チェックボックス ===== */
-    .signal-card {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.65rem 0.8rem;
-      background: var(--gray-50);
-      border: 2px solid var(--gray-200);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: all 0.15s;
-      font-size: 0.88rem;
-      width: 100%;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .signal-card:hover {
-      background: var(--amber-50);
-      border-color: var(--amber-200);
-    }
-    .signal-card:active {
-      transform: scale(0.98);
-    }
-    .signal-card.checked {
-      background: var(--amber-100);
-      border-color: var(--amber-400);
-      font-weight: 600;
-    }
-    .signal-card input[type="checkbox"] {
-      display: none;
-    }
-    .signal-check {
-      width: 22px;
-      height: 22px;
-      border: 2px solid var(--gray-400);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: all 0.15s;
-      background: var(--white);
-    }
-    .signal-card.checked .signal-check {
-      background: var(--amber-500);
-      border-color: var(--amber-500);
-    }
-    .signal-check::after {
-      content: "";
-      display: none;
-      width: 6px;
-      height: 10px;
-      border: solid var(--white);
-      border-width: 0 2.5px 2.5px 0;
-      transform: rotate(45deg) translateY(-1px);
-    }
-    .signal-card.checked .signal-check::after {
-      display: block;
-    }
-    .signal-label {
-      line-height: 1.4;
-    }
-
-    /* ===== リセットボタン ===== */
-    .reset-btn {
-      display: block;
-      width: 100%;
-      padding: 0.8rem;
-      margin-top: 0.5rem;
-      margin-bottom: 1.5rem;
-      background: var(--white);
-      border: 2px solid var(--gray-200);
-      border-radius: var(--radius-sm);
-      color: var(--gray-600);
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .reset-btn:hover {
-      border-color: #EF5350;
-      color: #EF5350;
-    }
-
-    /* ===== 結果エリア ===== */
-    .results {
-      background: var(--white);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-lg);
-      padding: 1.25rem;
-      margin-top: 1rem;
-      display: none;
-    }
-    .results.visible { display: block; }
-
-    .results-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      text-align: center;
-      margin-bottom: 1rem;
-      color: var(--brown-700);
-    }
-
-    /* 感情バーチャート */
-    .emotion-bars {
-      margin-bottom: 1.25rem;
-    }
-    .emotion-bar-row {
-      display: flex;
-      align-items: center;
-      margin-bottom: 0.5rem;
       gap: 0.4rem;
     }
-    .emotion-bar-label {
-      width: 5.5rem;
-      font-size: 0.82rem;
-      text-align: right;
-      flex-shrink: 0;
-      white-space: nowrap;
+    .category-header:active { background: var(--amber-100); }
+    .category-emoji { font-size: 1.1rem; flex-shrink: 0; }
+    .category-label { font-weight: 600; font-size: 0.9rem; flex: 1; }
+    .category-count {
+      background: var(--amber-100); color: var(--amber-800);
+      font-size: 0.7rem; font-weight: 600;
+      padding: 0.1rem 0.4rem; border-radius: 999px;
+      display: none;
     }
-    .emotion-bar-track {
-      flex: 1;
-      height: 1.4rem;
-      background: var(--gray-100);
-      border-radius: 999px;
-      overflow: hidden;
-      position: relative;
+    .category-count.active { display: inline-block; }
+    .category-arrow {
+      font-size: 0.7rem; color: var(--gray-400);
+      transition: transform 0.3s; flex-shrink: 0;
     }
-    .emotion-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.4s ease;
-      min-width: 0;
-    }
-    .emotion-bar-value {
-      width: 2.5rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-align: left;
-      flex-shrink: 0;
-      color: var(--gray-600);
+    .category.open .category-arrow { transform: rotate(180deg); }
+    .category-body { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .category.open .category-body { max-height: 800px; }
+    .category-body-inner {
+      padding: 0 0.5rem 0.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
     }
 
-    /* 確信度 */
-    .confidence {
-      text-align: center;
-      padding: 0.8rem;
-      background: var(--amber-50);
-      border-radius: var(--radius-sm);
-      margin-bottom: 1rem;
+    /* カード型チェックボックス */
+    .signal-card {
+      display: flex; align-items: center; gap: 0.35rem;
+      padding: 0.45rem 0.55rem;
+      background: var(--gray-50); border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm); cursor: pointer;
+      transition: all 0.12s; font-size: 0.78rem;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.3;
     }
-    .confidence-label {
-      font-size: 0.85rem;
-      color: var(--gray-600);
-      margin-bottom: 0.3rem;
+    .signal-card:active { transform: scale(0.97); }
+    .signal-card.checked {
+      background: var(--amber-100); border-color: var(--amber-400); font-weight: 600;
     }
-    .confidence-stars {
-      font-size: 1.3rem;
-      letter-spacing: 0.1em;
+    .signal-card input[type="checkbox"] { display: none; }
+    .signal-check {
+      width: 18px; height: 18px;
+      border: 2px solid var(--gray-400); border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; background: var(--white); transition: all 0.12s;
     }
-    .confidence-percent {
-      font-size: 0.8rem;
-      color: var(--gray-600);
-      margin-top: 0.2rem;
+    .signal-card.checked .signal-check {
+      background: var(--amber-500); border-color: var(--amber-500);
     }
+    .signal-check::after {
+      content: ""; display: none;
+      width: 5px; height: 9px;
+      border: solid var(--white); border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translateY(-1px);
+    }
+    .signal-card.checked .signal-check::after { display: block; }
 
-    /* 矛盾警告 */
-    .warnings {
-      margin-bottom: 1rem;
+    /* リセットボタン */
+    .reset-btn {
+      display: block; width: 100%; padding: 0.5rem;
+      margin-top: 0.3rem; margin-bottom: 0.5rem;
+      background: var(--white); border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm); color: var(--gray-600);
+      font-size: 0.8rem; cursor: pointer;
     }
-    .warning-card {
-      background: #FFF3E0;
-      border-left: 4px solid #FF9800;
+    .reset-btn:hover { border-color: #EF5350; color: #EF5350; }
+
+    /* ===== 右パネル（結果） ===== */
+    .right-panel {
+      overflow-y: auto;
       padding: 0.75rem;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      margin-bottom: 0.5rem;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(255,255,255,0.3);
+      border-left: 1px solid var(--gray-200);
+    }
+
+    /* 犬イラストカード */
+    .dog-card {
+      border-radius: var(--radius);
+      padding: 1.2rem 1rem;
+      text-align: center;
+      margin-bottom: 0.75rem;
+      transition: background 0.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .dog-svg-wrap {
+      width: 180px; height: 180px;
+      margin: 0 auto;
+      transition: transform 0.3s ease;
+    }
+    .dog-svg-wrap svg { width: 100%; height: 100%; }
+    .dog-emotion-label {
+      font-size: 1.6rem; font-weight: 800;
+      margin-top: 0.5rem;
+      transition: color 0.3s;
+    }
+    .dog-emotion-desc {
       font-size: 0.85rem;
+      margin-top: 0.3rem;
+      opacity: 0.8;
       line-height: 1.5;
     }
-    .warning-card::before {
-      content: "⚠️ ";
+    .dog-confidence {
+      margin-top: 0.5rem; font-size: 0.85rem;
+    }
+    .dog-confidence-stars { font-size: 1.1rem; letter-spacing: 0.05em; }
+    .dog-confidence-pct { font-size: 0.75rem; color: rgba(0,0,0,0.5); }
+
+    /* 空状態 */
+    .empty-dog-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 2rem 1rem;
+      text-align: center;
+      margin-bottom: 0.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .empty-dog-card .big-emoji { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
+    .empty-dog-card p { font-size: 0.85rem; color: var(--gray-600); line-height: 1.6; }
+
+    /* 矛盾警告 */
+    .warnings { margin-bottom: 0.75rem; }
+    .warning-card {
+      background: #FFF3E0; border-left: 4px solid #FF9800;
+      padding: 0.6rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 0.4rem; font-size: 0.78rem; line-height: 1.4;
+    }
+    .warning-card::before { content: "⚠️ "; }
+
+    /* バーチャート */
+    .bars-section {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 0.8rem;
+      margin-bottom: 0.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .bars-title {
+      font-size: 0.85rem; font-weight: 700; text-align: center;
+      margin-bottom: 0.5rem; color: var(--brown-700);
+    }
+    .emotion-bar-row { display: flex; align-items: center; margin-bottom: 0.3rem; gap: 0.3rem; }
+    .emotion-bar-label {
+      width: 5rem; font-size: 0.72rem; text-align: right; flex-shrink: 0; white-space: nowrap;
+    }
+    .emotion-bar-track {
+      flex: 1; height: 1rem; background: var(--gray-100);
+      border-radius: 999px; overflow: hidden;
+    }
+    .emotion-bar-fill {
+      height: 100%; border-radius: 999px; transition: width 0.4s ease;
+    }
+    .emotion-bar-value {
+      width: 1.8rem; font-size: 0.7rem; font-weight: 600;
+      text-align: left; flex-shrink: 0; color: var(--gray-600);
     }
 
     /* アドバイス */
     .advice-section {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 0.8rem;
       margin-bottom: 0.5rem;
+      box-shadow: var(--shadow-sm);
     }
     .advice-emotion-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-      padding-bottom: 0.3rem;
-      border-bottom: 2px solid var(--amber-200);
+      font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem;
+      padding-bottom: 0.25rem; border-bottom: 2px solid var(--amber-200);
     }
-    .advice-desc {
-      font-size: 0.9rem;
-      margin-bottom: 0.75rem;
-      color: var(--gray-600);
-    }
-    .advice-block {
-      margin-bottom: 0.75rem;
-    }
-    .advice-block-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 0.3rem;
-    }
+    .advice-desc { font-size: 0.8rem; margin-bottom: 0.5rem; color: var(--gray-600); }
+    .advice-block { margin-bottom: 0.5rem; }
+    .advice-block-title { font-size: 0.78rem; font-weight: 600; margin-bottom: 0.2rem; }
     .advice-block-title.do { color: #2E7D32; }
     .advice-block-title.dont { color: #C62828; }
-    .advice-list {
-      list-style: none;
-      padding: 0;
-    }
+    .advice-list { list-style: none; padding: 0; }
     .advice-list li {
-      font-size: 0.85rem;
-      line-height: 1.5;
-      padding: 0.25rem 0 0.25rem 1.2rem;
-      position: relative;
+      font-size: 0.78rem; line-height: 1.4;
+      padding: 0.15rem 0 0.15rem 1.1rem; position: relative;
     }
-    .advice-list.do li::before {
-      content: "✅";
-      position: absolute;
-      left: 0;
-      font-size: 0.75rem;
-    }
-    .advice-list.dont li::before {
-      content: "❌";
-      position: absolute;
-      left: 0;
-      font-size: 0.75rem;
-    }
+    .advice-list.do li::before { content: "✅"; position: absolute; left: 0; font-size: 0.65rem; }
+    .advice-list.dont li::before { content: "❌"; position: absolute; left: 0; font-size: 0.65rem; }
 
-    /* ===== 空状態 ===== */
-    .empty-state {
-      text-align: center;
-      padding: 2rem 1rem;
-      color: var(--gray-600);
-    }
-    .empty-state .big-emoji {
-      font-size: 3rem;
-      display: block;
-      margin-bottom: 0.5rem;
-    }
-    .empty-state p {
-      font-size: 0.9rem;
-      line-height: 1.6;
-    }
-
-    /* ===== フッター ===== */
     .footer {
-      text-align: center;
-      padding: 1.5rem 1rem;
-      font-size: 0.75rem;
-      color: var(--gray-400);
+      text-align: center; padding: 0.8rem; font-size: 0.65rem; color: var(--gray-400);
+    }
+
+    /* ===== モバイル (<900px) ===== */
+    @media (max-width: 899px) {
+      body { overflow: auto; height: auto; }
+      .app-wrapper { height: auto; }
+      .main-layout {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .right-panel {
+        border-left: none;
+        border-top: 1px solid var(--gray-200);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(255,248,225,0.95);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        max-height: 50vh;
+        order: -1;
+      }
+      .dog-svg-wrap { width: 120px; height: 120px; }
+      .dog-emotion-label { font-size: 1.2rem; }
+      .dog-card { padding: 0.8rem; }
+      .left-panel { overflow: visible; }
+      .category-body-inner { grid-template-columns: 1fr; }
     }
 
     /* ===== アニメーション ===== */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-15deg); }
+      50% { transform: rotate(15deg); }
     }
-    .results.visible {
-      animation: fadeIn 0.3s ease;
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
     }
+    @keyframes tremble {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+    @keyframes bouncy {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+    .tail-wag { animation: tailWag 0.4s ease-in-out infinite; transform-origin: 140px 148px; }
+    .dog-float { animation: float 2s ease-in-out infinite; }
+    .dog-tremble { animation: tremble 0.15s ease-in-out infinite; }
+    .dog-bounce { animation: bouncy 0.6s ease-in-out infinite; }
   </style>
 </head>
 <body>
-
-  <!-- ヘッダー -->
-  <div class="header">
-    <h1>🐕 犬の気持ちチェッカー</h1>
-    <p>しぐさを選ぶと、今の気持ちがわかります</p>
-  </div>
-
-  <div class="container">
-
-    <!-- 選択カウンター -->
-    <div class="counter">
-      選んだシグナル：<strong id="selectedCount">0</strong> / 50
+  <div class="app-wrapper">
+    <div class="header">
+      <h1>🐕 犬の気持ちチェッカー</h1>
+      <p>しぐさを選ぶと、今の気持ちがわかります</p>
     </div>
-
-    <!-- カテゴリ一覧（JSで生成） -->
-    <div id="categoryList"></div>
-
-    <!-- リセットボタン -->
-    <button class="reset-btn" id="resetBtn">🔄 すべてリセット</button>
-
-    <!-- 空状態 -->
-    <div class="empty-state" id="emptyState">
-      <span class="big-emoji">🐶</span>
-      <p>犬のしぐさを上のチェックリストから<br>選んでみてください！<br>リアルタイムで気持ちを判定します。</p>
-    </div>
-
-    <!-- 結果エリア -->
-    <div class="results" id="results">
-
-      <!-- 感情ランキング -->
-      <div class="results-title">📊 感情ランキング</div>
-      <div class="emotion-bars" id="emotionBars"></div>
-
-      <!-- 確信度 -->
-      <div class="confidence" id="confidence">
-        <div class="confidence-label">判定の確信度</div>
-        <div class="confidence-stars" id="confidenceStars"></div>
-        <div class="confidence-percent" id="confidencePercent"></div>
+    <div class="main-layout">
+      <!-- 左: チェックリスト -->
+      <div class="left-panel">
+        <div class="counter">選んだシグナル：<strong id="selectedCount">0</strong> / 50</div>
+        <div id="categoryList"></div>
+        <button class="reset-btn" id="resetBtn">🔄 すべてリセット</button>
       </div>
-
-      <!-- 矛盾警告 -->
-      <div class="warnings" id="warnings"></div>
-
-      <!-- アドバイス -->
-      <div id="adviceArea"></div>
-    </div>
-
-    <!-- フッター -->
-    <div class="footer">
-      犬の気持ちチェッカー v1.0 ― 研究データに基づく参考ツール<br>
-      獣医師や専門家への相談もおすすめします
+      <!-- 右: 結果 -->
+      <div class="right-panel">
+        <div id="dogCardArea"></div>
+        <div class="warnings" id="warnings"></div>
+        <div id="barsArea"></div>
+        <div id="adviceArea"></div>
+        <div class="footer">研究データに基づく参考ツール ― 獣医師への相談もおすすめします</div>
+      </div>
     </div>
   </div>
 
-  <!-- データ読み込み -->
   <script src="signals.js"></script>
-
   <script>
     // ===== 状態管理 =====
     const selectedSignals = new Set();
 
-    // ===== DOM要素 =====
+    // ===== 犬のSVG描画プリセット =====
+    const DOG_PRESETS = {
+      neutral: {
+        ears: "relaxed", eyes: "normal", mouth: "gentle", tail: "neutral",
+        eyebrows: null, extras: [], bg: ["#FAFAFA","#F5F5F5"],
+        bodyAnim: "dog-float",
+      },
+      happy: {
+        ears: "relaxed", eyes: "happy", mouth: "pant", tail: "highWag",
+        eyebrows: null, extras: ["hearts","blush"], bg: ["#FFF8E1","#FFE082"],
+        bodyAnim: "dog-float",
+      },
+      playful: {
+        ears: "up", eyes: "bright", mouth: "grin", tail: "highWag",
+        eyebrows: null, extras: ["notes"], bg: ["#FFF3E0","#FFCC80"],
+        bodyAnim: "dog-bounce",
+      },
+      relaxed: {
+        ears: "relaxed", eyes: "half", mouth: "gentle", tail: "neutral",
+        eyebrows: null, extras: ["zzz","blush"], bg: ["#E8F5E9","#A5D6A7"],
+        bodyAnim: "dog-float",
+      },
+      anxious: {
+        ears: "back", eyes: "wide", mouth: "closed", tail: "low",
+        eyebrows: "worried", extras: ["sweat"], bg: ["#EDE7F6","#CE93D8"],
+        bodyAnim: "",
+      },
+      stressed: {
+        ears: "back", eyes: "wide", mouth: "lick", tail: "low",
+        eyebrows: "worried", extras: ["sweat"], bg: ["#F3E5F5","#CE93D8"],
+        bodyAnim: "",
+      },
+      fearful: {
+        ears: "flat", eyes: "scared", mouth: "whimper", tail: "tucked",
+        eyebrows: "worried", extras: ["tremble"], bg: ["#E8EAF6","#9FA8DA"],
+        bodyAnim: "dog-tremble", bodyLow: true,
+      },
+      aggressive: {
+        ears: "forward", eyes: "narrow", mouth: "teeth", tail: "stiff",
+        eyebrows: "angry", extras: ["hackles"], bg: ["#FFEBEE","#EF9A9A"],
+        bodyAnim: "",
+      },
+      submissive: {
+        ears: "flat", eyes: "avoiding", mouth: "closed", tail: "tucked",
+        eyebrows: null, extras: [], bg: ["#ECEFF1","#B0BEC5"],
+        bodyAnim: "", bodyLow: true,
+      },
+      curious: {
+        ears: "asymmetric", eyes: "bright", mouth: "closed", tail: "neutral",
+        eyebrows: null, extras: ["question"], bg: ["#E0F2F1","#80CBC4"],
+        bodyAnim: "dog-float", headTilt: true,
+      },
+      alert: {
+        ears: "forward", eyes: "focused", mouth: "closed", tail: "stiff",
+        eyebrows: null, extras: ["exclamation"], bg: ["#FFF3E0","#FFB74D"],
+        bodyAnim: "",
+      },
+    };
+
+    // ===== SVG パーツ生成 =====
+    const DOG_COLOR = "#D4A055";
+    const DOG_DARK = "#C49245";
+    const DOG_LIGHT = "#F0D9A8";
+    const NOSE_COLOR = "#3D2B1F";
+    const TONGUE = "#FF8A9E";
+
+    function svgEars(type) {
+      const styles = {
+        relaxed: `<path d="M58,50 L32,28 L68,45" fill="${DOG_DARK}"/>
+                  <path d="M142,50 L168,28 L132,45" fill="${DOG_DARK}"/>`,
+        up:      `<path d="M62,45 L50,5 L78,40" fill="${DOG_DARK}"/>
+                  <path d="M138,45 L150,5 L122,40" fill="${DOG_DARK}"/>`,
+        back:    `<path d="M60,52 L28,42 L65,42" fill="${DOG_DARK}"/>
+                  <path d="M140,52 L172,42 L135,42" fill="${DOG_DARK}"/>`,
+        flat:    `<path d="M62,55 L22,52 L60,45" fill="${DOG_DARK}"/>
+                  <path d="M138,55 L178,52 L140,45" fill="${DOG_DARK}"/>`,
+        forward: `<path d="M64,42 L55,2 L80,38" fill="${DOG_DARK}"/>
+                  <path d="M136,42 L145,2 L120,38" fill="${DOG_DARK}"/>`,
+        asymmetric: `<path d="M62,45 L50,5 L78,40" fill="${DOG_DARK}"/>
+                     <path d="M142,50 L168,28 L132,45" fill="${DOG_DARK}"/>`,
+      };
+      return styles[type] || styles.relaxed;
+    }
+
+    function svgEyes(type) {
+      const styles = {
+        normal: `
+          <circle cx="82" cy="66" r="7" fill="white"/>
+          <circle cx="82" cy="66" r="4.5" fill="${NOSE_COLOR}"/>
+          <circle cx="80" cy="64" r="1.5" fill="white"/>
+          <circle cx="118" cy="66" r="7" fill="white"/>
+          <circle cx="118" cy="66" r="4.5" fill="${NOSE_COLOR}"/>
+          <circle cx="116" cy="64" r="1.5" fill="white"/>`,
+        happy: `
+          <path d="M74,68 Q82,58 90,68" stroke="${NOSE_COLOR}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M110,68 Q118,58 126,68" stroke="${NOSE_COLOR}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+        bright: `
+          <circle cx="82" cy="66" r="8" fill="white"/>
+          <circle cx="82" cy="66" r="5" fill="${NOSE_COLOR}"/>
+          <circle cx="80" cy="63" r="2" fill="white"/>
+          <circle cx="84" cy="68" r="1" fill="white"/>
+          <circle cx="118" cy="66" r="8" fill="white"/>
+          <circle cx="118" cy="66" r="5" fill="${NOSE_COLOR}"/>
+          <circle cx="116" cy="63" r="2" fill="white"/>
+          <circle cx="120" cy="68" r="1" fill="white"/>`,
+        wide: `
+          <circle cx="82" cy="66" r="9" fill="white"/>
+          <circle cx="82" cy="67" r="4" fill="${NOSE_COLOR}"/>
+          <circle cx="80" cy="65" r="1.5" fill="white"/>
+          <circle cx="118" cy="66" r="9" fill="white"/>
+          <circle cx="118" cy="67" r="4" fill="${NOSE_COLOR}"/>
+          <circle cx="116" cy="65" r="1.5" fill="white"/>`,
+        scared: `
+          <circle cx="82" cy="66" r="10" fill="white"/>
+          <circle cx="82" cy="68" r="3.5" fill="${NOSE_COLOR}"/>
+          <circle cx="80" cy="66" r="1.2" fill="white"/>
+          <circle cx="118" cy="66" r="10" fill="white"/>
+          <circle cx="118" cy="68" r="3.5" fill="${NOSE_COLOR}"/>
+          <circle cx="116" cy="66" r="1.2" fill="white"/>`,
+        narrow: `
+          <ellipse cx="82" cy="66" rx="8" ry="4" fill="white"/>
+          <circle cx="82" cy="66" r="3.5" fill="${NOSE_COLOR}"/>
+          <ellipse cx="118" cy="66" rx="8" ry="4" fill="white"/>
+          <circle cx="118" cy="66" r="3.5" fill="${NOSE_COLOR}"/>`,
+        half: `
+          <ellipse cx="82" cy="68" rx="7" ry="5" fill="white"/>
+          <circle cx="82" cy="69" r="4" fill="${NOSE_COLOR}"/>
+          <ellipse cx="82" cy="65" rx="8" ry="4" fill="${DOG_COLOR}"/>
+          <ellipse cx="118" cy="68" rx="7" ry="5" fill="white"/>
+          <circle cx="118" cy="69" r="4" fill="${NOSE_COLOR}"/>
+          <ellipse cx="118" cy="65" rx="8" ry="4" fill="${DOG_COLOR}"/>`,
+        avoiding: `
+          <circle cx="82" cy="66" r="7" fill="white"/>
+          <circle cx="78" cy="67" r="4.5" fill="${NOSE_COLOR}"/>
+          <circle cx="118" cy="66" r="7" fill="white"/>
+          <circle cx="114" cy="67" r="4.5" fill="${NOSE_COLOR}"/>`,
+        focused: `
+          <circle cx="82" cy="66" r="7.5" fill="white"/>
+          <circle cx="83" cy="66" r="5" fill="${NOSE_COLOR}"/>
+          <circle cx="81" cy="64" r="1.8" fill="white"/>
+          <circle cx="118" cy="66" r="7.5" fill="white"/>
+          <circle cx="119" cy="66" r="5" fill="${NOSE_COLOR}"/>
+          <circle cx="117" cy="64" r="1.8" fill="white"/>`,
+      };
+      return styles[type] || styles.normal;
+    }
+
+    function svgMouth(type) {
+      const styles = {
+        gentle: `<path d="M92,98 Q100,106 108,98" stroke="${NOSE_COLOR}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+        pant: `
+          <path d="M88,97 Q100,108 112,97" stroke="${NOSE_COLOR}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="100" cy="107" rx="7" ry="9" fill="${TONGUE}" rx="7"/>`,
+        grin: `
+          <path d="M85,96 Q100,114 115,96" fill="${NOSE_COLOR}"/>
+          <ellipse cx="100" cy="108" rx="7" ry="6" fill="${TONGUE}"/>`,
+        closed: `<line x1="93" y1="98" x2="107" y2="98" stroke="${NOSE_COLOR}" stroke-width="2" stroke-linecap="round"/>`,
+        teeth: `
+          <path d="M85,95 Q100,88 115,95" stroke="${NOSE_COLOR}" stroke-width="2" fill="none"/>
+          <path d="M88,95 L90,101 L94,95 L98,101 L102,95 L106,101 L110,95 L112,101" fill="white" stroke="${NOSE_COLOR}" stroke-width="0.8"/>`,
+        whimper: `<path d="M92,102 Q100,96 108,102" stroke="${NOSE_COLOR}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+        lick: `
+          <line x1="93" y1="98" x2="107" y2="98" stroke="${NOSE_COLOR}" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="113" cy="100" rx="6" ry="4" fill="${TONGUE}" transform="rotate(-25,113,100)"/>`,
+      };
+      return styles[type] || styles.gentle;
+    }
+
+    function svgTail(type) {
+      const isWag = type === "highWag";
+      const cls = isWag ? ' class="tail-wag"' : '';
+      const styles = {
+        highWag: `<g${cls}><path d="M140,145 Q162,118 155,92" stroke="${DOG_COLOR}" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+                  <line x1="158" y1="88" x2="165" y2="80" stroke="${DOG_COLOR}" stroke-width="2" opacity="0.4"/>
+                  <line x1="152" y1="85" x2="160" y2="78" stroke="${DOG_COLOR}" stroke-width="2" opacity="0.3"/>`,
+        neutral: `<path d="M140,148 Q162,142 168,132" stroke="${DOG_COLOR}" stroke-width="8" fill="none" stroke-linecap="round"/>`,
+        low:     `<path d="M138,155 Q155,162 160,175" stroke="${DOG_COLOR}" stroke-width="8" fill="none" stroke-linecap="round"/>`,
+        tucked:  `<path d="M125,165 Q112,178 100,175" stroke="${DOG_COLOR}" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+        stiff:   `<path d="M142,145 Q168,140 175,132" stroke="${DOG_COLOR}" stroke-width="8" fill="none" stroke-linecap="round"/>`,
+      };
+      return styles[type] || styles.neutral;
+    }
+
+    function svgEyebrows(type) {
+      if (!type) return '';
+      const styles = {
+        worried: `
+          <line x1="74" y1="55" x2="89" y2="52" stroke="#8B6914" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="126" y1="55" x2="111" y2="52" stroke="#8B6914" stroke-width="2.5" stroke-linecap="round"/>`,
+        angry: `
+          <line x1="74" y1="52" x2="89" y2="56" stroke="#8B6914" stroke-width="3" stroke-linecap="round"/>
+          <line x1="126" y1="52" x2="111" y2="56" stroke="#8B6914" stroke-width="3" stroke-linecap="round"/>`,
+      };
+      return styles[type] || '';
+    }
+
+    function svgExtras(types) {
+      let out = '';
+      types.forEach(t => {
+        switch(t) {
+          case 'hearts':
+            out += `<text x="152" y="35" font-size="16" opacity="0.7">❤️</text>
+                    <text x="35" y="42" font-size="12" opacity="0.5">❤️</text>`;
+            break;
+          case 'blush':
+            out += `<circle cx="68" cy="82" r="7" fill="#FFB4B4" opacity="0.45"/>
+                    <circle cx="132" cy="82" r="7" fill="#FFB4B4" opacity="0.45"/>`;
+            break;
+          case 'notes':
+            out += `<text x="155" y="30" font-size="16" fill="#FF8F00" opacity="0.7">♪</text>
+                    <text x="38" y="38" font-size="12" fill="#FF8F00" opacity="0.5">♫</text>`;
+            break;
+          case 'zzz':
+            out += `<text x="145" y="40" font-size="15" fill="#4CAF50" font-weight="bold" opacity="0.55">Z</text>
+                    <text x="160" y="30" font-size="11" fill="#4CAF50" font-weight="bold" opacity="0.4">z</text>
+                    <text x="170" y="22" font-size="8" fill="#4CAF50" font-weight="bold" opacity="0.3">z</text>`;
+            break;
+          case 'sweat':
+            out += `<text x="145" y="48" font-size="14" opacity="0.6">💧</text>`;
+            break;
+          case 'tremble':
+            out += `<line x1="40" y1="60" x2="35" y2="72" stroke="#7986CB" stroke-width="2" opacity="0.5"/>
+                    <line x1="160" y1="60" x2="165" y2="72" stroke="#7986CB" stroke-width="2" opacity="0.5"/>
+                    <line x1="38" y1="80" x2="32" y2="88" stroke="#7986CB" stroke-width="1.5" opacity="0.35"/>
+                    <line x1="162" y1="80" x2="168" y2="88" stroke="#7986CB" stroke-width="1.5" opacity="0.35"/>`;
+            break;
+          case 'hackles':
+            out += `<path d="M78,35 L82,22 L88,35 L93,20 L98,35" fill="${DOG_DARK}" opacity="0.8"/>`;
+            break;
+          case 'question':
+            out += `<text x="150" y="38" font-size="22" fill="#00897B" font-weight="bold" opacity="0.65">?</text>`;
+            break;
+          case 'exclamation':
+            out += `<text x="150" y="38" font-size="22" fill="#F57C00" font-weight="bold" opacity="0.65">!</text>`;
+            break;
+        }
+      });
+      return out;
+    }
+
+    function renderDogSVG(emotionId) {
+      const p = DOG_PRESETS[emotionId] || DOG_PRESETS.neutral;
+      const headTransform = p.headTilt ? 'transform="rotate(-12,100,70)"' : '';
+      const bodyY = p.bodyLow ? 155 : 148;
+      const pawY = p.bodyLow ? 186 : 182;
+
+      return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- shadow -->
+        <ellipse cx="100" cy="192" rx="52" ry="5" fill="rgba(0,0,0,0.06)"/>
+        <!-- tail -->
+        ${svgTail(p.tail)}
+        <!-- body -->
+        <ellipse cx="100" cy="${bodyY}" rx="38" ry="28" fill="${DOG_COLOR}"/>
+        <!-- chest -->
+        <ellipse cx="100" cy="${bodyY + 5}" rx="22" ry="16" fill="${DOG_LIGHT}"/>
+        <!-- paws -->
+        <ellipse cx="76" cy="${pawY}" rx="11" ry="7" fill="${DOG_COLOR}"/>
+        <ellipse cx="124" cy="${pawY}" rx="11" ry="7" fill="${DOG_COLOR}"/>
+        <ellipse cx="76" cy="${pawY + 2}" rx="8" ry="4" fill="${DOG_LIGHT}"/>
+        <ellipse cx="124" cy="${pawY + 2}" rx="8" ry="4" fill="${DOG_LIGHT}"/>
+        <!-- head group -->
+        <g ${headTransform}>
+          <!-- head -->
+          <circle cx="100" cy="70" r="46" fill="${DOG_COLOR}"/>
+          <!-- face -->
+          <ellipse cx="100" cy="82" rx="28" ry="22" fill="${DOG_LIGHT}"/>
+          <!-- ears -->
+          ${svgEars(p.ears)}
+          <!-- eyes -->
+          ${svgEyes(p.eyes)}
+          <!-- eyebrows -->
+          ${svgEyebrows(p.eyebrows)}
+          <!-- nose -->
+          <ellipse cx="100" cy="88" rx="7" ry="5" fill="${NOSE_COLOR}"/>
+          <ellipse cx="98" cy="86.5" rx="2.5" ry="1.5" fill="#5D4037" opacity="0.4"/>
+          <!-- mouth -->
+          ${svgMouth(p.mouth)}
+        </g>
+        <!-- extras -->
+        ${svgExtras(p.extras)}
+      </svg>`;
+    }
+
+    // ===== DOM =====
     const $categoryList = document.getElementById("categoryList");
     const $selectedCount = document.getElementById("selectedCount");
-    const $results = document.getElementById("results");
-    const $emptyState = document.getElementById("emptyState");
-    const $emotionBars = document.getElementById("emotionBars");
-    const $confidence = document.getElementById("confidence");
-    const $confidenceStars = document.getElementById("confidenceStars");
-    const $confidencePercent = document.getElementById("confidencePercent");
+    const $dogCardArea = document.getElementById("dogCardArea");
     const $warnings = document.getElementById("warnings");
+    const $barsArea = document.getElementById("barsArea");
     const $adviceArea = document.getElementById("adviceArea");
     const $resetBtn = document.getElementById("resetBtn");
 
-    // ===== カテゴリUI生成 =====
+    // ===== カテゴリUI =====
     function buildCategories() {
-      DOG_SIGNALS.categories.forEach((cat, catIndex) => {
+      DOG_SIGNALS.categories.forEach((cat, i) => {
         const div = document.createElement("div");
-        div.className = "category";
-        div.dataset.catId = cat.id;
-
-        // 最初のカテゴリだけ開いておく
-        if (catIndex === 0) div.classList.add("open");
-
+        div.className = "category" + (i === 0 ? " open" : "");
         div.innerHTML = `
           <div class="category-header">
             <span class="category-emoji">${cat.emoji}</span>
@@ -516,46 +662,29 @@
             <span class="category-count" data-cat-count="${cat.id}">0</span>
             <span class="category-arrow">▼</span>
           </div>
-          <div class="category-body">
-            <div class="category-body-inner">
-              ${cat.signals.map(sig => `
-                <label class="signal-card" data-signal="${sig.id}">
-                  <input type="checkbox" value="${sig.id}">
-                  <span class="signal-check"></span>
-                  <span class="signal-label">${sig.label}</span>
-                </label>
-              `).join("")}
-            </div>
-          </div>
-        `;
-
-        // アコーディオン開閉
-        div.querySelector(".category-header").addEventListener("click", () => {
-          div.classList.toggle("open");
-        });
-
-        // シグナル選択
+          <div class="category-body"><div class="category-body-inner">
+            ${cat.signals.map(s => `
+              <label class="signal-card" data-signal="${s.id}">
+                <input type="checkbox" value="${s.id}">
+                <span class="signal-check"></span>
+                <span class="signal-label">${s.label}</span>
+              </label>`).join("")}
+          </div></div>`;
+        div.querySelector(".category-header").addEventListener("click", () => div.classList.toggle("open"));
         div.querySelectorAll(".signal-card").forEach(card => {
-          card.addEventListener("click", (e) => {
+          card.addEventListener("click", e => {
             e.preventDefault();
             const cb = card.querySelector("input");
             cb.checked = !cb.checked;
             card.classList.toggle("checked", cb.checked);
-
-            if (cb.checked) {
-              selectedSignals.add(cb.value);
-            } else {
-              selectedSignals.delete(cb.value);
-            }
+            cb.checked ? selectedSignals.add(cb.value) : selectedSignals.delete(cb.value);
             updateResults();
           });
         });
-
         $categoryList.appendChild(div);
       });
     }
 
-    // ===== カテゴリごとの選択数を更新 =====
     function updateCategoryCounts() {
       DOG_SIGNALS.categories.forEach(cat => {
         const count = cat.signals.filter(s => selectedSignals.has(s.id)).length;
@@ -565,213 +694,174 @@
       });
     }
 
-    // ===== スコアリングエンジン =====
+    // ===== スコアリングエンジン（同じ） =====
     function calculateScores() {
-      // 1. 基本スコア加算
       const scores = {};
       DOG_SIGNALS.emotions.forEach(e => { scores[e.id] = 0; });
-
-      // 各選択シグナルのスコアを加算
-      const activeCategoryIds = new Set();
-
+      const activeCats = new Set();
       DOG_SIGNALS.categories.forEach(cat => {
-        let catHasSelection = false;
-        const catEmotionHits = {};
-
+        let has = false;
         cat.signals.forEach(sig => {
           if (!selectedSignals.has(sig.id)) return;
-          catHasSelection = true;
-
-          Object.entries(sig.scores).forEach(([emotionId, weight]) => {
-            scores[emotionId] += weight;
-            catEmotionHits[emotionId] = (catEmotionHits[emotionId] || 0) + 1;
-          });
+          has = true;
+          Object.entries(sig.scores).forEach(([eid, w]) => { scores[eid] += w; });
         });
-
-        if (catHasSelection) {
-          activeCategoryIds.add(cat.id);
-        }
+        if (has) activeCats.add(cat.id);
       });
-
-      // 2. カテゴリボーナス（複数カテゴリが同じ感情を示す場合）
-      if (activeCategoryIds.size >= 2) {
-        const emotionCatCount = {};
-        DOG_SIGNALS.emotions.forEach(e => { emotionCatCount[e.id] = 0; });
-
+      if (activeCats.size >= 2) {
+        const eCatCount = {};
+        DOG_SIGNALS.emotions.forEach(e => { eCatCount[e.id] = 0; });
         DOG_SIGNALS.categories.forEach(cat => {
-          if (!activeCategoryIds.has(cat.id)) return;
-          const emotionsInCat = new Set();
-
+          if (!activeCats.has(cat.id)) return;
+          const eSet = new Set();
           cat.signals.forEach(sig => {
             if (!selectedSignals.has(sig.id)) return;
-            Object.keys(sig.scores).forEach(eid => emotionsInCat.add(eid));
+            Object.keys(sig.scores).forEach(eid => eSet.add(eid));
           });
-
-          emotionsInCat.forEach(eid => { emotionCatCount[eid]++; });
+          eSet.forEach(eid => { eCatCount[eid]++; });
         });
-
-        // 3カテゴリ以上で同じ感情 → ボーナス
-        Object.entries(emotionCatCount).forEach(([eid, count]) => {
-          if (count >= 3) {
-            scores[eid] += Math.floor(count * 0.5);
-          }
+        Object.entries(eCatCount).forEach(([eid, c]) => {
+          if (c >= 3) scores[eid] += Math.floor(c * 0.5);
         });
       }
-
       return scores;
     }
 
-    // ===== 矛盾検出 =====
     function detectContradictions() {
-      const warnings = [];
-      DOG_SIGNALS.contradictions.forEach(c => {
-        const allPresent = c.signals.every(sid => selectedSignals.has(sid));
-        if (allPresent) {
-          warnings.push(c.message);
-        }
-      });
-      return warnings;
+      return DOG_SIGNALS.contradictions
+        .filter(c => c.signals.every(sid => selectedSignals.has(sid)))
+        .map(c => c.message);
     }
 
-    // ===== 確信度計算（0〜95%）=====
     function calculateConfidence(scores) {
       const n = selectedSignals.size;
       if (n === 0) return 0;
-
-      // ソートして上位を取得
-      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const sorted = Object.entries(scores).sort((a,b) => b[1] - a[1]);
       const topScore = sorted[0][1];
-      const total = sorted.reduce((sum, [, v]) => sum + Math.max(v, 0), 0);
-
+      const total = sorted.reduce((s,[,v]) => s + Math.max(v,0), 0);
       if (total === 0) return 0;
-
-      // 感情の支配度（トップが全体に占める割合）
       const dominance = topScore / total;
-
-      // シグナル数による信頼度（多いほど高い、ただし上限あり）
-      const signalFactor = Math.min(n / 6, 1); // 6個で満点
-
-      // 矛盾があれば減点
-      const contradictions = detectContradictions();
-      const contradictionPenalty = contradictions.length * 0.15;
-
-      // 確信度 = 支配度 × シグナル係数 × 95（上限95%）
-      let confidence = dominance * signalFactor * 95;
-      confidence = confidence * (1 - contradictionPenalty);
-      confidence = Math.max(0, Math.min(95, Math.round(confidence)));
-
-      return confidence;
+      const sigFactor = Math.min(n / 6, 1);
+      const cPenalty = detectContradictions().length * 0.15;
+      return Math.max(0, Math.min(95, Math.round(dominance * sigFactor * 95 * (1 - cPenalty))));
     }
 
-    // ===== 結果表示の更新 =====
+    // ===== 結果更新 =====
     function updateResults() {
       const n = selectedSignals.size;
       $selectedCount.textContent = n;
       updateCategoryCounts();
 
       if (n === 0) {
-        $results.classList.remove("visible");
-        $emptyState.style.display = "block";
-        return;
-      }
-
-      $emptyState.style.display = "none";
-      $results.classList.add("visible");
-
-      const scores = calculateScores();
-      const contradictions = detectContradictions();
-      const confidence = calculateConfidence(scores);
-
-      renderBars(scores);
-      renderConfidence(confidence);
-      renderWarnings(contradictions);
-      renderAdvice(scores);
-    }
-
-    // ===== バーチャート描画 =====
-    function renderBars(scores) {
-      const sorted = DOG_SIGNALS.emotions
-        .map(e => ({ ...e, score: Math.max(scores[e.id], 0) }))
-        .sort((a, b) => b.score - a.score);
-
-      const maxScore = Math.max(sorted[0].score, 1);
-
-      $emotionBars.innerHTML = sorted.map(e => {
-        const pct = Math.round((e.score / maxScore) * 100);
-        return `
-          <div class="emotion-bar-row">
-            <span class="emotion-bar-label">${e.emoji} ${e.label}</span>
-            <div class="emotion-bar-track">
-              <div class="emotion-bar-fill" style="width:${pct}%; background:${e.color};"></div>
-            </div>
-            <span class="emotion-bar-value">${e.score > 0 ? e.score : "-"}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // ===== 確信度表示 =====
-    function renderConfidence(confidence) {
-      const starCount = Math.ceil(confidence / 20); // 0〜5つ星
-      const stars = "★".repeat(starCount) + "☆".repeat(5 - starCount);
-      $confidenceStars.textContent = stars;
-      $confidencePercent.textContent = `${confidence}%`;
-    }
-
-    // ===== 矛盾警告表示 =====
-    function renderWarnings(contradictions) {
-      if (contradictions.length === 0) {
+        renderEmptyState();
         $warnings.innerHTML = "";
-        return;
-      }
-      $warnings.innerHTML = contradictions.map(msg =>
-        `<div class="warning-card">${msg}</div>`
-      ).join("");
-    }
-
-    // ===== アドバイス表示（上位3感情）=====
-    function renderAdvice(scores) {
-      const sorted = Object.entries(scores)
-        .sort((a, b) => b[1] - a[1])
-        .filter(([, v]) => v > 0)
-        .slice(0, 3);
-
-      if (sorted.length === 0) {
+        $barsArea.innerHTML = "";
         $adviceArea.innerHTML = "";
         return;
       }
 
-      $adviceArea.innerHTML = sorted.map(([emotionId]) => {
-        const adv = DOG_SIGNALS.advice[emotionId];
-        if (!adv) return "";
+      const scores = calculateScores();
+      const contradictions = detectContradictions();
+      const confidence = calculateConfidence(scores);
+      const sorted = Object.entries(scores).sort((a,b) => b[1] - a[1]);
+      const topEmotion = sorted[0][1] > 0 ? sorted[0][0] : "neutral";
 
-        return `
-          <div class="advice-section">
-            <div class="advice-emotion-title">${adv.emoji} ${adv.label}</div>
-            <p class="advice-desc">${adv.description}</p>
-            <div class="advice-block">
-              <div class="advice-block-title do">✅ やること</div>
-              <ul class="advice-list do">
-                ${adv.doList.map(d => `<li>${d}</li>`).join("")}
-              </ul>
-            </div>
-            <div class="advice-block">
-              <div class="advice-block-title dont">❌ 避けること</div>
-              <ul class="advice-list dont">
-                ${adv.dontList.map(d => `<li>${d}</li>`).join("")}
-              </ul>
-            </div>
+      renderDogCard(topEmotion, confidence);
+      renderWarnings(contradictions);
+      renderBars(scores);
+      renderAdvice(scores);
+    }
+
+    function renderEmptyState() {
+      const p = DOG_PRESETS.neutral;
+      $dogCardArea.innerHTML = `
+        <div class="dog-card" style="background: linear-gradient(135deg, ${p.bg[0]}, ${p.bg[1]});">
+          <div class="dog-svg-wrap dog-float">${renderDogSVG("neutral")}</div>
+          <div class="dog-emotion-label" style="color: ${DOG_PRESETS.neutral.bg[1] === '#F5F5F5' ? '#999' : '#888'};">
+            🐶 チェックしてね
           </div>
-        `;
+          <div class="dog-emotion-desc">犬のしぐさを左のリストから選んでみてください</div>
+        </div>`;
+    }
+
+    function renderDogCard(emotionId, confidence) {
+      const p = DOG_PRESETS[emotionId] || DOG_PRESETS.neutral;
+      const emo = DOG_SIGNALS.emotions.find(e => e.id === emotionId);
+      const adv = DOG_SIGNALS.advice[emotionId];
+      const starCount = Math.ceil(confidence / 20);
+      const stars = "★".repeat(starCount) + "☆".repeat(5 - starCount);
+
+      $dogCardArea.innerHTML = `
+        <div class="dog-card" style="background: linear-gradient(135deg, ${p.bg[0]}, ${p.bg[1]});">
+          <div class="dog-svg-wrap ${p.bodyAnim}">${renderDogSVG(emotionId)}</div>
+          <div class="dog-emotion-label" style="color: ${emo ? emo.color : '#666'};">
+            ${emo ? emo.emoji : ''} ${emo ? emo.label : '判定中'}${emotionId === 'happy' ? '！' : ''}
+          </div>
+          <div class="dog-emotion-desc">${adv ? adv.description : ''}</div>
+          <div class="dog-confidence">
+            <span class="dog-confidence-stars">${stars}</span>
+            <span class="dog-confidence-pct">確信度 ${confidence}%</span>
+          </div>
+        </div>`;
+    }
+
+    function renderBars(scores) {
+      const sorted = DOG_SIGNALS.emotions
+        .map(e => ({ ...e, score: Math.max(scores[e.id], 0) }))
+        .sort((a,b) => b.score - a.score);
+      const max = Math.max(sorted[0].score, 1);
+
+      $barsArea.innerHTML = `
+        <div class="bars-section">
+          <div class="bars-title">📊 感情スコア</div>
+          ${sorted.map(e => {
+            const pct = Math.round((e.score / max) * 100);
+            return `<div class="emotion-bar-row">
+              <span class="emotion-bar-label">${e.emoji} ${e.label}</span>
+              <div class="emotion-bar-track">
+                <div class="emotion-bar-fill" style="width:${pct}%;background:${e.color};"></div>
+              </div>
+              <span class="emotion-bar-value">${e.score > 0 ? e.score : '-'}</span>
+            </div>`;
+          }).join("")}
+        </div>`;
+    }
+
+    function renderWarnings(contradictions) {
+      $warnings.innerHTML = contradictions.length === 0 ? "" :
+        contradictions.map(m => `<div class="warning-card">${m}</div>`).join("");
+    }
+
+    function renderAdvice(scores) {
+      const top = Object.entries(scores)
+        .sort((a,b) => b[1] - a[1])
+        .filter(([,v]) => v > 0)
+        .slice(0, 3);
+
+      $adviceArea.innerHTML = top.map(([eid]) => {
+        const adv = DOG_SIGNALS.advice[eid];
+        if (!adv) return "";
+        return `<div class="advice-section">
+          <div class="advice-emotion-title">${adv.emoji} ${adv.label}</div>
+          <p class="advice-desc">${adv.description}</p>
+          <div class="advice-block">
+            <div class="advice-block-title do">✅ やること</div>
+            <ul class="advice-list do">${adv.doList.map(d => `<li>${d}</li>`).join("")}</ul>
+          </div>
+          <div class="advice-block">
+            <div class="advice-block-title dont">❌ 避けること</div>
+            <ul class="advice-list dont">${adv.dontList.map(d => `<li>${d}</li>`).join("")}</ul>
+          </div>
+        </div>`;
       }).join("");
     }
 
     // ===== リセット =====
     $resetBtn.addEventListener("click", () => {
       selectedSignals.clear();
-      document.querySelectorAll(".signal-card.checked").forEach(card => {
-        card.classList.remove("checked");
-        card.querySelector("input").checked = false;
+      document.querySelectorAll(".signal-card.checked").forEach(c => {
+        c.classList.remove("checked");
+        c.querySelector("input").checked = false;
       });
       updateResults();
     });
