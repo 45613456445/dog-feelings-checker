@@ -128,7 +128,16 @@
     }
     .signal-card:active { transform: scale(0.97); }
     .signal-card.checked {
-      background: var(--amber-100); border-color: var(--amber-400); font-weight: 600;
+      background: var(--amber-100); border-color: var(--amber-500); font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(255,193,7,0.3);
+    }
+    .signal-card.pop {
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.05); }
+      100% { transform: scale(1); }
     }
     .signal-card input[type="checkbox"] { display: none; }
     .signal-check {
@@ -199,6 +208,41 @@
     }
     .dog-confidence-stars { font-size: 1.1rem; letter-spacing: 0.05em; }
     .dog-confidence-pct { font-size: 0.75rem; color: rgba(0,0,0,0.5); }
+
+    /* 選択済みシグナル一覧 */
+    .selected-tags {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.7rem;
+      margin-bottom: 0.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .selected-tags-title {
+      font-size: 0.75rem; font-weight: 600; color: var(--gray-600);
+      margin-bottom: 0.4rem;
+    }
+    .selected-tags-list {
+      display: flex; flex-wrap: wrap; gap: 0.3rem;
+    }
+    .selected-tag {
+      display: inline-flex; align-items: center; gap: 0.2rem;
+      background: var(--amber-100); color: var(--brown-800);
+      font-size: 0.68rem; font-weight: 600;
+      padding: 0.2rem 0.5rem; border-radius: 999px;
+      border: 1px solid var(--amber-300);
+      cursor: pointer; transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .selected-tag:hover {
+      background: #FFCDD2; border-color: #EF9A9A;
+    }
+    .selected-tag .tag-x {
+      font-size: 0.6rem; opacity: 0.5; margin-left: 0.1rem;
+    }
+    .selected-tag:hover .tag-x { opacity: 1; }
+    .selected-tags-empty {
+      font-size: 0.72rem; color: var(--gray-400); font-style: italic;
+    }
 
     /* 空状態 */
     .empty-dog-card {
@@ -345,6 +389,7 @@
       <!-- 右: 結果 -->
       <div class="right-panel">
         <div id="dogCardArea"></div>
+        <div id="selectedTagsArea"></div>
         <div class="warnings" id="warnings"></div>
         <div id="barsArea"></div>
         <div id="adviceArea"></div>
@@ -357,6 +402,41 @@
   <script>
     // ===== 状態管理 =====
     const selectedSignals = new Set();
+
+    // ===== サウンドフィードバック（Web Audio API）=====
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new AudioCtx();
+    }
+    function playCheckSound() {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.06);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+      osc.start(audioCtx.currentTime);
+      osc.stop(audioCtx.currentTime + 0.12);
+    }
+    function playUncheckSound() {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+      osc.start(audioCtx.currentTime);
+      osc.stop(audioCtx.currentTime + 0.1);
+    }
 
     // ===== 犬のSVG描画プリセット =====
     const DOG_PRESETS = {
@@ -645,6 +725,7 @@
     const $categoryList = document.getElementById("categoryList");
     const $selectedCount = document.getElementById("selectedCount");
     const $dogCardArea = document.getElementById("dogCardArea");
+    const $selectedTagsArea = document.getElementById("selectedTagsArea");
     const $warnings = document.getElementById("warnings");
     const $barsArea = document.getElementById("barsArea");
     const $adviceArea = document.getElementById("adviceArea");
@@ -677,7 +758,17 @@
             const cb = card.querySelector("input");
             cb.checked = !cb.checked;
             card.classList.toggle("checked", cb.checked);
-            cb.checked ? selectedSignals.add(cb.value) : selectedSignals.delete(cb.value);
+            // サウンド & アニメーション
+            if (cb.checked) {
+              playCheckSound();
+              selectedSignals.add(cb.value);
+            } else {
+              playUncheckSound();
+              selectedSignals.delete(cb.value);
+            }
+            card.classList.remove("pop");
+            void card.offsetWidth; // reflow
+            card.classList.add("pop");
             updateResults();
           });
         });
@@ -754,6 +845,7 @@
 
       if (n === 0) {
         renderEmptyState();
+        renderSelectedTags();
         $warnings.innerHTML = "";
         $barsArea.innerHTML = "";
         $adviceArea.innerHTML = "";
@@ -767,6 +859,7 @@
       const topEmotion = sorted[0][1] > 0 ? sorted[0][0] : "neutral";
 
       renderDogCard(topEmotion, confidence);
+      renderSelectedTags();
       renderWarnings(contradictions);
       renderBars(scores);
       renderAdvice(scores);
@@ -825,6 +918,48 @@
             </div>`;
           }).join("")}
         </div>`;
+    }
+
+    // ===== 選択済みタグ一覧 =====
+    function getSignalLabel(signalId) {
+      for (const cat of DOG_SIGNALS.categories) {
+        for (const sig of cat.signals) {
+          if (sig.id === signalId) return { label: sig.label, catEmoji: cat.emoji };
+        }
+      }
+      return { label: signalId, catEmoji: "" };
+    }
+
+    function renderSelectedTags() {
+      if (selectedSignals.size === 0) {
+        $selectedTagsArea.innerHTML = "";
+        return;
+      }
+      const tags = [...selectedSignals].map(sid => {
+        const { label, catEmoji } = getSignalLabel(sid);
+        // ラベルの短縮（括弧の中身を省略）
+        const short = label.replace(/（.*?）/, '').trim();
+        return `<span class="selected-tag" data-remove="${sid}" title="${label}">${catEmoji} ${short}<span class="tag-x">✕</span></span>`;
+      });
+      $selectedTagsArea.innerHTML = `
+        <div class="selected-tags">
+          <div class="selected-tags-title">📌 選択中のシグナル（${selectedSignals.size}個）― タップで解除</div>
+          <div class="selected-tags-list">${tags.join("")}</div>
+        </div>`;
+      // タグクリックで解除
+      $selectedTagsArea.querySelectorAll(".selected-tag").forEach(tag => {
+        tag.addEventListener("click", () => {
+          const sid = tag.dataset.remove;
+          selectedSignals.delete(sid);
+          const card = document.querySelector(`.signal-card[data-signal="${sid}"]`);
+          if (card) {
+            card.classList.remove("checked");
+            card.querySelector("input").checked = false;
+          }
+          playUncheckSound();
+          updateResults();
+        });
+      });
     }
 
     function renderWarnings(contradictions) {
