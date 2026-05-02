@@ -1,1 +1,19 @@
 .DS_Store
+
+# === 機密情報（セキュリティ対策として追加 2026-04-24）===
+.env
+.env.*
+!.env.example
+!.env.template
+freee_token.json
+*_token.json
+*token*.json
+*credentials*
+*secret*
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+service-account-*.json
